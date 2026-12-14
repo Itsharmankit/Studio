@@ -1,0 +1,326 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #e3e5e6;
+  --ink: #0b0b0b;
+  --w: min(560px, 46vw);
+}
+
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--bg); color: var(--ink); font: 700 15px/1.4 "Bricolage Grotesque", system-ui, sans-serif; transition: background .5s; }
+body[data-mode="reel"] { background: #fff; }
+/* deck: front card + peeking cards must fit under the header */
+body[data-mode="deck"] { --w: min(440px, 86vw, (100vh - 200px) * .56); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid #1500ff; outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+.loader { position: fixed; inset: 0; z-index: 500; display: grid; place-items: center; background: var(--ink); color: #fff; font: 800 clamp(80px, 24vw, 340px)/1.1 "Bricolage Grotesque", Impact, sans-serif; text-transform: uppercase; }
+
+.top { position: fixed; inset: 0 0 auto; z-index: 200; display: flex; align-items: flex-start; gap: clamp(16px, 8vw, 140px); padding: 18px 22px; font-weight: 800; font-size: 17px; line-height: 1.1; letter-spacing: -.02em; }
+.logo { font: 800 clamp(40px, 5.5vw, 76px)/1 "Bricolage Grotesque", Impact, sans-serif; margin-right: auto; }
+.view { font-weight: 800; }
+
+.about { position: fixed; left: 22px; bottom: 22px; z-index: 150; width: min(330px, 28vw); }
+.about h1 { font-size: clamp(18px, 1.9vw, 28px); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
+
+.stage { position: fixed; inset: 0; touch-action: none; user-select: none; }
+
+.card { position: absolute; width: var(--w); aspect-ratio: 16 / 10; perspective: 1600px; text-align: left; }
+body[data-mode="reel"] { --w: 74vw; }
+@media (min-width: 900px) { body[data-mode="reel"] { --w: 49vw; } }
+body[data-mode="reel"] .card { left: calc(100% - var(--w) - 10px); top: calc(50% + 40px - var(--w) * .28125); aspect-ratio: 16 / 9; }
+body[data-mode="deck"] .card { left: calc(50% - var(--w) / 2); top: calc(100% - 100px - var(--w) * .625); transform-origin: top; }
+.card.moving { transition: transform .6s cubic-bezier(.16, 1, .3, 1), top .6s cubic-bezier(.16, 1, .3, 1), left .6s cubic-bezier(.16, 1, .3, 1); }
+
+.inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
+.card.flipped .inner { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; overflow: hidden; border-radius: 14px; background: var(--c); color: #fff; backface-visibility: hidden; }
+body[data-mode="reel"] .face { border-radius: 0; }
+.back strong { font: 800 56px/1.05 "Bricolage Grotesque", Impact, sans-serif; text-transform: uppercase; }
+.back { transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: space-between; padding: 24px; font-size: 18px; }
+.front b, .hero b { position: absolute; left: 18px; right: 18px; bottom: 30px; z-index: 1; font: 800 calc(var(--w) * .15)/1.05 "Bricolage Grotesque", Impact, sans-serif; text-transform: uppercase; text-shadow: 0 2px 24px #0009; }
+.card.is-front .front b { animation: rise .6s cubic-bezier(.16, 1, .3, 1); }
+@keyframes rise { from { translate: 0 40%; opacity: 0; } }
+.front img, .hero img { width: 100%; height: 100%; object-fit: cover; }
+.front video, .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+video.on { opacity: 1; }
+.front small { position: absolute; left: 18px; bottom: 10px; z-index: 1; font: 800 13px "Bricolage Grotesque", sans-serif; text-shadow: 0 1px 3px #0009; }
+
+
+.sheet { position: fixed; inset: 3vh 0 0; margin: 0 auto; width: min(900px, 96vw); height: 97vh; max-width: none; max-height: none; overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 14px 14px 0 0; background: #fff; color: var(--ink); --w: min(900px, 96vw); }
+.sheet::backdrop { background: #0008; }
+.sheet form { position: sticky; top: 0; z-index: 2; height: 0; text-align: right; }
+.close { margin: 14px; padding: 8px 16px; border-radius: 99px; background: #fff; font: 800 13px "Bricolage Grotesque", sans-serif; }
+.hero { position: relative; aspect-ratio: 16 / 10; background: var(--c); color: #fff; }
+.sheet h2 { margin: 28px 28px 4px; font: 800 clamp(56px, 10vw, 120px)/1.05 "Bricolage Grotesque", Impact, sans-serif; text-transform: uppercase; }
+.sheet .meta { margin: 0 28px; font: 800 13px "Bricolage Grotesque", sans-serif; }
+.sheet .body { margin: 20px 28px 60px; max-width: 52ch; font-size: 20px; }
+
+@media (max-width: 760px) {
+  :root { --w: 86vw; }
+  .top p { display: none; }
+  .about { top: 70px; bottom: auto; width: auto; right: 22px; }
+  .about h1 { font-size: 15px; }
+    body[data-mode="reel"] { --w: calc(100vw - 20px); }
+  body[data-mode="reel"] .card { left: 10px; top: calc(55% - var(--w) * .28125); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, body, .card.moving, .inner, .pill { transition: none; }
+  .card.is-front .front b { animation: none; }
+}
+
+/* the reel passes under a solid header */
+body[data-mode="reel"] .top { background: #fff; padding-bottom: 14px; }
+@media (max-width: 760px) {
+  body[data-mode="reel"] .about { top: 62px; left: 0; right: 0; padding: 6px 22px 12px; background: #fff; }
+}
+
+.front b, .hero b, .back strong, .sheet h2, .logo, .loader { font-stretch: 75%; letter-spacing: -.01em; }
+
+/* "Now showing" panel */
+.now { margin-bottom: 22px; }
+.count { display: flex; align-items: baseline; gap: 8px; }
+.num { font: 800 clamp(64px, 8vw, 112px)/1 "Bricolage Grotesque", Impact, sans-serif; font-stretch: 75%; }
+.total { font-size: 18px; }
+.name { margin-bottom: 12px; }
+.logo { font-size: clamp(30px, 4.2vw, 60px); }
+.loader { font-size: clamp(48px, 13vw, 200px); }
+.logo, .loader { text-transform: none; }
+@media (max-width: 760px) { .top { gap: 16px; padding-inline: 16px; } .logo { font-size: 30px; } .view, .mail { padding-top: 6px; } }
+@media (max-width: 760px) { .now { display: none; } }
+
+/* floating glass filter bar */
+.filters { position: fixed; left: 50%; bottom: 22px; z-index: 300; translate: -50% 0; display: flex; padding: 5px; border: 1px solid #fff9; border-radius: 99px; background: #ffffff73; backdrop-filter: blur(16px) saturate(1.8); box-shadow: 0 8px 32px #0003; font-size: 15px; }
+.filters button { position: relative; z-index: 1; padding: 9px 18px; border-radius: 99px; font-weight: 800; }
+.filters button[aria-pressed="true"] { color: #fff; }
+.pill { position: absolute; left: 0; top: 0; border-radius: 99px; background: var(--ink); transition: transform .35s cubic-bezier(.16, 1, .3, 1), width .35s; }
+@media (max-width: 760px) { .filters { bottom: 16px; } .filters button { padding: 8px 14px; } }
+@media (prefers-reduced-motion: reduce) { .pill { transition: none; } }
+
+/* bar sits in the top row; auto margins, because GSAP rewrites a -50% translate into a stale pixel value */
+.filters { top: 14px; bottom: auto; left: 0; right: 0; translate: none; width: max-content; margin: 0 auto; }
+.top { gap: clamp(16px, 3vw, 44px); }
+body[data-mode="reel"] .top, body[data-mode="grid"] .top { background: #fff; }
+.card { will-change: transform; }
+@media (max-width: 1100px) { .filters { top: 82px; } }
+@media (max-width: 760px) {
+  .filters { top: 64px; bottom: auto; }
+  .about, body[data-mode="reel"] .about { top: 112px; padding-top: 10px; }
+}
+
+.num { display: inline-block; transform-origin: 50% 100%; }
+
+/* colour glow and giant title, both tinted by the front card */
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #ff4a1c; }
+.aura, .big { transition: --accent .5s; }
+.aura { will-change: transform; position: fixed; inset: -20%; z-index: -1; pointer-events: none; animation: drift 14s ease-in-out infinite alternate;
+  background:
+    radial-gradient(35% 40% at 38% 42%, color-mix(in srgb, var(--accent) 55%, transparent), transparent),
+    radial-gradient(30% 35% at 56% 72%, color-mix(in oklch longer hue, var(--accent) 45%, #ffd000 40%), transparent),
+    radial-gradient(28% 30% at 64% 24%, color-mix(in srgb, var(--accent) 35%, #3a5bff 30%), transparent); }
+@keyframes drift { to { transform: translate(7%, -5%) rotate(12deg) scale(1.12); } }
+.big { position: fixed; left: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; text-align: center; z-index: 0; pointer-events: none; font-family: "Bricolage Grotesque", Impact, sans-serif; font-weight: 800; line-height: .92; font-stretch: 75%; text-transform: uppercase; color: color-mix(in srgb, var(--accent) 88%, #000); }
+.big span { display: block; width: max-content; margin: 0 auto; }
+.big i { display: inline-block; font-style: normal; animation: drop .7s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 35ms); }
+@keyframes drop { from { opacity: 0; transform: translateY(60%) rotate(12deg); } }
+body[data-mode="deck"] .big { display: none; }
+@media (max-width: 1099px) { .big { display: none; } }
+@media (max-width: 760px) { body[data-mode="reel"] .about { background: #ffffffb3; backdrop-filter: blur(14px); } }
+@media (prefers-reduced-motion: reduce) { .aura, .big i { animation: none; } }
+
+/* view switch */
+.views { display: flex; gap: 2px; }
+.views button { min-height: 44px; padding: 0 10px; font-weight: 800; border-radius: 99px; }
+.views button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.top { align-items: center; }
+.filters button { min-height: 44px; }
+.logo, .mail { display: inline-flex; align-items: center; min-height: 44px; }
+.close { min-height: 44px; min-width: 44px; }
+
+/* the address shows under the link, without pushing the header about */
+.mail { position: relative; }
+.mail::after { content: attr(data-hover); position: absolute; top: 100%; right: 0; padding: 6px 12px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px; opacity: 0; visibility: hidden; white-space: nowrap; }
+.mail:hover::after, .mail:focus-visible::after { opacity: 1; visibility: visible; }
+
+a.card { color: inherit; }
+.card.is-front .front::after { content: attr(data-cue); position: absolute; top: 10px; right: 10px; z-index: 2; padding: 4px 12px; border-radius: 99px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 800; }
+/* white text needs a darker ground than the pure card colour */
+.back { background: color-mix(in srgb, var(--c) 62%, #000); }
+.sheet .hero b { display: none; }
+.sheet .credit { margin: 8px 28px 0; font-size: 14px; }
+.sheet .body { margin-bottom: 8px; }
+.sheet .credit { margin-bottom: 40px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* if a script never runs, the loader still leaves */
+.loader { animation: bail 0s 6s forwards; }
+@keyframes bail { to { visibility: hidden; } }
+
+/* grid: every work at once */
+body[data-mode="grid"] .stage { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); align-content: start; gap: 14px; padding: 100px 22px 40px; overflow-y: auto; touch-action: auto; --w: 300px; }
+body[data-mode="grid"] .card { position: relative; left: auto; top: auto; width: 100%; will-change: auto; }
+body[data-mode="grid"] .card .front::after { content: attr(data-cue); position: absolute; top: 10px; right: 10px; z-index: 2; padding: 4px 12px; border-radius: 99px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 800; }
+body[data-mode="grid"] :is(.about, .big, .aura) { display: none; }
+@media (max-width: 1100px) { body[data-mode="grid"] .stage { padding-top: 150px; } }
+
+@media (max-width: 760px) {
+  .top { gap: 6px; padding-inline: 12px; }
+  .logo { font-size: 24px; }
+  .views button { padding: 0 8px; font-size: 14px; }
+  .mail { font-size: 14px; }
+  .view, .mail { padding-top: 0; }
+  .filters { top: 70px; }
+  .about, body[data-mode="reel"] .about { top: 124px; }
+  .about h1 { font-size: 13px; }
+  body[data-mode="deck"] { --w: min(86vw, (100vh - 420px) * .6); }
+  body[data-mode="grid"] .stage { padding: 130px 12px 30px; }
+}
+
+/* end of a project */
+.more { display: flex; flex-wrap: wrap; gap: 12px; padding: 40px 28px 48px; }
+.more > * { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: 99px; font-weight: 800; font-size: 16px; }
+.next { background: var(--ink); color: #fff; }
+.more a, .prev { border: 2px solid var(--ink); }
+
+/* phone: shorter intro on one solid band, so card titles never show through */
+@media (max-width: 760px) {
+  .about .extra { display: none; }
+  .filters { background: #fff; }
+  body[data-mode="reel"] .about { top: 62px; padding-top: 72px; background: #fff; backdrop-filter: none; }
+}
+
+/* phone on its side: text left, work right, nothing on top of anything */
+@media (max-height: 500px) and (orientation: landscape) {
+  .top { padding-block: 6px; }
+  .logo { font-size: 26px; }
+  .filters { top: 58px; }
+  .now, .big { display: none; }
+  .about h1 { font-size: 15px; }
+  .about .extra { display: inline; }
+  .about, body[data-mode="reel"] .about { top: 128px; bottom: auto; left: 22px; right: auto; width: 250px; padding: 0; background: none; backdrop-filter: none; }
+  body[data-mode="reel"] { --w: min(55vw, (100vh - 130px) * 1.77); }
+  body[data-mode="reel"] .card { left: calc(100% - var(--w) - 10px); top: calc(50% + 56px - var(--w) * .28125); }
+  body[data-mode="deck"] { --w: min(280px, (100vh - 230px) * 1.6); }
+  body[data-mode="deck"] .card { top: calc(100% - 20px - var(--w) * .625); }
+  body[data-mode="grid"] .stage { padding-top: 124px; }
+}
+/* close stays visible once it scrolls over white */
+.close { box-shadow: 0 2px 12px #0004; }
+
+/* lighter body text, so headings read as headings */
+.about h1 { font-size: clamp(18px, 1.7vw, 25px); }
+.about .lead { margin-top: 10px; font-weight: 500; font-size: 15px; }
+.cue { margin-top: 12px; font-size: 13px; font-weight: 800; }
+body.moved .cue, body[data-mode="grid"] .cue { display: none; }
+.motion { margin-top: 8px; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 99px; font-size: 13px; font-weight: 800; }
+body.paused .aura, body.paused .big i, body.paused .front b { animation: none !important; }
+.sheet .body, .back > span { font-weight: 500; }
+.num { font-size: clamp(40px, 4vw, 56px); }
+.name { min-height: 1.4em; }
+.big { color: color-mix(in srgb, var(--accent) 66%, #000); }
+.back { background-size: cover; background-position: center; }
+.front::before { content: ""; position: absolute; inset: 45% 0 0; z-index: 1; background: linear-gradient(transparent, #000a); pointer-events: none; }
+
+/* contact is an action, not a fourth view */
+.mail { padding: 0 16px; border: 2px solid var(--ink); border-radius: 99px; }
+
+/* the close button gets its own strip instead of covering the content */
+.sheet form { height: auto; background: #fff; }
+.close { margin: 8px 12px; border: 2px solid var(--ink); box-shadow: none; }
+.hero { width: 100%; max-height: 55vh; }
+.sheet h2:focus { outline: none; }
+
+/* grid scrolls under a solid header, never behind a floating bar */
+.gridnote { display: none; }
+body[data-mode="grid"] { background: #fff; }
+body[data-mode="grid"] .stage { top: 76px; padding: 14px 22px 40px; }
+body[data-mode="grid"] .gridnote { display: block; grid-column: 1 / -1; font-size: 16px; font-weight: 500; }
+@media (max-width: 1100px) { body[data-mode="grid"] .stage { top: 146px; padding-top: 14px; } }
+
+@media (max-width: 760px) {
+  .mail { padding: 0 10px; }
+  body[data-mode="grid"] .stage { top: 132px; padding: 10px 12px 30px; }
+  .about .lead { margin-top: 4px; font-size: 12px; }
+  .cue { margin-top: 4px; font-size: 12px; }
+  /* neighbours show pictures only, so no half titles */
+  body:is([data-mode="reel"], [data-mode="deck"]) .card:not(.is-front) .front :is(b, small) { opacity: 0; }
+}
+
+/* phone on its side: filters share the header row */
+/* mid widths: the filter row sits on a solid band, not on the cards */
+@media (min-width: 761px) and (max-width: 1100px) and (min-height: 501px) {
+  body:is([data-mode="reel"], [data-mode="deck"]) .top { background: #fff; }
+  body:is([data-mode="reel"], [data-mode="deck"]) .top::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 66px; background: #fff; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .filters { top: 8px; left: 166px; right: auto; margin: 0; font-size: 13px; }
+  .filters button { padding: 0 9px; }
+  .views button { padding: 0 8px; font-size: 13px; }
+  .mail { padding: 0 10px; font-size: 13px; }
+  .top { gap: 8px; }
+  .about, body[data-mode="reel"] .about { top: 72px; }
+  .about h1 { font-size: 15px; }
+  .about .lead { margin-top: 6px; font-size: 12px; }
+  .cue { margin-top: 6px; }
+  body[data-mode="reel"] { --w: min(55vw, (100vh - 90px) * 1.77); }
+  body[data-mode="reel"] .card { top: calc(50% + 32px - var(--w) * .28125); }
+  body[data-mode="deck"] { --w: min(280px, (100vh - 90px) * .6); }
+  body[data-mode="deck"] .card { left: calc(72% - var(--w) / 2); }
+  body[data-mode="grid"] .stage { top: 64px; padding-top: 10px; }
+  .hero { max-height: 45vh; }
+  .sheet h2 { margin-top: 12px; font-size: 48px; }
+}
+
+.hints { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.hints .motion, .hints .cue { margin: 0; }
+.motion { flex: none; }
+
+/* flipped card: picture stays, words sit at the bottom, and there is a way back */
+.back { justify-content: flex-end; gap: 6px; }
+.back strong { font-size: 32px; }
+.back::after { content: "Flip back"; position: absolute; top: 10px; right: 10px; padding: 4px 12px; border-radius: 99px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 800; }
+
+.sheet form { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.sheet form .motion { margin: 8px 0; }
+.sheet form .close { margin-left: 0; }
+
+.gridnote h1 { font-size: 16px; font-weight: 500; }
+body[data-mode="grid"] .gridnote { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.gridnote .motion { margin: 0; }
+
+.pos { display: none; font-size: 14px; font-weight: 800; white-space: nowrap; }
+@media (max-width: 760px), (max-height: 500px) { .pos { display: block; } }
+@media (max-width: 760px) { .about .lead, .cue { font-size: 14px; } .hints { flex-wrap: wrap; gap: 4px 12px; } }
+@media (max-height: 500px) and (orientation: landscape) { .filters button, .views button { min-width: 44px; } .hints { flex-wrap: wrap; } }
+
+.noscript { position: fixed; inset: 40% 24px auto; z-index: 600; font-size: 20px; text-align: center; }
+.noscript a { text-decoration: underline; }
+
+/* short phones: the front card starts under the intro, never behind it */
+@media (max-width: 760px) and (min-height: 501px) {
+  body[data-mode="reel"] .card { top: max(calc(55% - var(--w) * .28125), calc(var(--below, 0px) + 8px)); }
+}
+
+/* very narrow phones: the header still fits Contact */
+@media (max-width: 360px) {
+  .top { gap: 2px; padding-inline: 8px; }
+  .logo { font-size: 19px; }
+  .views { gap: 0; }
+  .views button { padding: 0 6px; font-size: 13px; }
+  .mail { padding: 0 8px; font-size: 13px; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  body[data-mode="deck"] .card:not(.is-front) .front :is(b, small) { opacity: 0; }
+}
+
+/* narrow landscape and zoomed windows: filters get their own row */
+@media (max-width: 720px) and (max-height: 500px) and (orientation: landscape) {
+  .filters { top: 58px; left: 12px; }
+  .about, body[data-mode="reel"] .about { top: 116px; }
+  body[data-mode="reel"] { --w: min(52vw, (100vh - 90px) * 1.77); }
+}

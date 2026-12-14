@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>aknox.studio — independent design &amp; colour studio</title>
+  <meta name="description" content="aknox.studio is a small, independent studio for colour, identity and motion. Projects shown are concept work with stock footage.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="aknox.studio — independent design &amp; colour studio">
+  <meta property="og:description" content="aknox.studio is a small, independent studio for colour, identity and motion. Projects shown are concept work with stock footage.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=50">
+</head>
+<body>
+  <noscript>
+    <style>.loader, .filters, .views, .about, .aura, .big { display: none !important; }</style>
+    <p class="noscript">aknox.studio is a small, independent studio for colour, identity and motion. Turn on JavaScript to see the work, or email <a href="mailto:xvsankit@gmail.com">xvsankit@gmail.com</a>.</p>
+  </noscript>
+  <div class="loader" aria-hidden="true"><span>aknox.studio</span></div>
+
+  <header class="top">
+    <a class="logo" href="https://aknox.studio">aknox.studio</a>
+    <nav class="filters" aria-label="Filter work">
+      <span class="pill" aria-hidden="true"></span>
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="case" aria-pressed="false">Projects</button>
+      <button type="button" data-filter="shot" aria-pressed="false">Sketches</button>
+      <button type="button" data-filter="info" aria-pressed="false">Info</button>
+    </nav>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-view="reel" aria-pressed="true">Reel</button>
+      <button type="button" data-view="deck" aria-pressed="false">Deck</button>
+      <button type="button" data-view="grid" aria-pressed="false">Grid</button>
+    </div>
+    <a class="mail" href="mailto:xvsankit@gmail.com" data-hover="xvsankit@gmail.com">Contact</a>
+  </header>
+
+  <aside class="about">
+    <div class="now">
+      <p class="count"><b class="num">01</b><span class="total">/ 21</span></p>
+      <p class="name" aria-live="polite"></p>
+    </div>
+    <h1>aknox.studio is a small, independent studio for colour, identity and motion.</h1>
+    <p class="lead"><span class="extra">We work remotely or in person. Come for the colour, stay for the company.</span> Projects shown are concept work with stock footage.</p>
+    <div class="hints">
+      <button type="button" class="motion">Pause motion</button>
+      <p class="pos"></p>
+      <p class="cue"></p>
+    </div>
+  </aside>
+
+  <p class="sr-only announce" aria-live="polite"></p>
+  <div class="aura" aria-hidden="true"></div>
+  <p class="big" aria-hidden="true"></p>
+
+  <main class="stage" aria-label="Work. Scroll, drag or use arrow keys to browse."></main>
+
+  <dialog class="sheet" aria-labelledby="sheet-title">
+    <form method="dialog"><button type="button" class="motion">Pause motion</button><button class="close">Close</button></form>
+    <div class="hero"></div>
+    <h2 id="sheet-title" tabindex="-1"></h2>
+    <p class="meta"></p>
+    <p class="credit"></p>
+    <p class="body"></p>
+    <nav class="more" aria-label="More projects">
+      <button type="button" class="prev"></button>
+      <button type="button" class="next"></button>
+      <a href="mailto:xvsankit@gmail.com">Say hello: xvsankit@gmail.com</a>
+    </nav>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/Observer.min.js"></script>
+  <script src="pose.js?v=4"></script>
+  <script src="main.js?v=50"></script>
+  <script type="importmap">
+    { "imports": {
+      "animejs": "https://cdn.jsdelivr.net/npm/animejs@4/+esm"
+    } }
+  </script>
+  <script type="module" src="fx.js?v=5"></script>
+</body>
+</html>
